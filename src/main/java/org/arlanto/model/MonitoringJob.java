@@ -1,6 +1,7 @@
 package org.arlanto.model;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.ScheduledFuture;
 
 public class MonitoringJob {
     private String jobId;
