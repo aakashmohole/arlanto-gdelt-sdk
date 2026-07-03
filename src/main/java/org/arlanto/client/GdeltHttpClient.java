@@ -21,14 +21,23 @@ public class GdeltHttpClient implements GdeltClient{
     private final GdeltRequestBuilder builder;
     private final GdeltResponseParser parser;
     private final RetryExecutor retryExecutor;
+    private final org.arlanto.config.SdkConfiguration sdkConfig;
+    private final PlaywrightGdeltClient playwrightClient;
 
 
     @Autowired
-    public GdeltHttpClient(WebClient webClient, GdeltRequestBuilder builder, GdeltResponseParser parser, RetryExecutor retryExecutor) {
+    public GdeltHttpClient(WebClient webClient, 
+                           GdeltRequestBuilder builder, 
+                           GdeltResponseParser parser, 
+                           RetryExecutor retryExecutor,
+                           org.arlanto.config.SdkConfiguration sdkConfig,
+                           PlaywrightGdeltClient playwrightClient) {
         this.webClient = webClient;
         this.builder = builder;
         this.parser = parser;
         this.retryExecutor = retryExecutor;
+        this.sdkConfig = sdkConfig;
+        this.playwrightClient = playwrightClient;
     }
 
     @Override
@@ -38,24 +47,33 @@ public class GdeltHttpClient implements GdeltClient{
         logger.info("Calling GDELT API...");
 
         String response;
-        try {
-            RetryPolicy policy = new RetryPolicy(
-                    SdkConstants.MAX_RETRY,
-                    SdkConstants.INITIAL_DELAY,
-                    SdkConstants.MAX_DELAY
-            );
+        if (sdkConfig.isEnableHeadlessBrowser()) {
+            response = playwrightClient.fetchWithBrowser(url);
+        } else {
+            try {
+                RetryPolicy policy = new RetryPolicy(
+                        SdkConstants.MAX_RETRY,
+                        SdkConstants.INITIAL_DELAY,
+                        SdkConstants.MAX_DELAY
+                );
 
-            response = retryExecutor.execute(() -> 
-                webClient
-                        .get()
-                        .uri(url)
-                        .retrieve()
-                        .bodyToMono(String.class)
-                        .block(),
-                policy
-            );
-        } catch (Exception e) {
-            throw new org.arlanto.exception.GdeltException("API call failed after retries", e);
+                response = retryExecutor.execute(() -> 
+                    webClient
+                            .get()
+                            .uri(url)
+                            .retrieve()
+                            .bodyToMono(String.class)
+                            .block(),
+                    policy
+                );
+            } catch (Exception e) {
+                logger.warn("HTTP call failed after retries. Falling back to Playwright headless browser...", e);
+                try {
+                    response = playwrightClient.fetchWithBrowser(url);
+                } catch (Exception ex) {
+                    throw new org.arlanto.exception.GdeltException("Both standard request and Playwright fallback failed", ex);
+                }
+            }
         }
 
         logger.info("Response received");

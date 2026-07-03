@@ -12,6 +12,7 @@ public class Main {
                 new AnnotationConfigApplicationContext(AppConfig.class);
 
         System.out.println("Spring Started Successfully!");
+        System.out.println("Database Connected!");
 
         GdeltClient client = context.getBean(GdeltClient.class);
 

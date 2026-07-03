@@ -1,5 +1,6 @@
 package org.arlanto.scheduler;
 
+import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.Executors;
@@ -13,5 +14,10 @@ public class SchedulerFactory {
 
     public ScheduledExecutorService getScheduler() {
         return scheduler;
+    }
+
+    @PreDestroy
+    public void cleanUp() {
+        scheduler.shutdown();
     }
 }

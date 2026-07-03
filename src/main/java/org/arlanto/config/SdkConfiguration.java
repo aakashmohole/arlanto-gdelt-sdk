@@ -1,9 +1,13 @@
 package org.arlanto.config;
 
+import org.arlanto.constants.SdkConstants;
+import org.springframework.stereotype.Component;
+
+@Component
 public class SdkConfiguration {
-    private int pollInterval;
-    private int maxRetry;
-    private boolean enableHeadlessBrowser;
+    private int pollInterval = SdkConstants.DEFAULT_POLL_INTERVAL;
+    private int maxRetry = SdkConstants.MAX_RETRY;
+    private boolean enableHeadlessBrowser = false;
 
     public void setPollInterval(int pollInterval) {
         this.pollInterval = pollInterval;

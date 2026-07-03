@@ -1,4 +1,4 @@
-package org.arlanto;
+package org.arlanto.test;
 
 import org.arlanto.client.GdeltClient;
 import org.arlanto.config.AppConfig;
